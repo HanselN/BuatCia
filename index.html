@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine 💗</title>
+
+<style>
+:root{
+  --pink:#ff4d8d;
+  --dark:#e6376f;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:'Poppins',system-ui;
+  background:linear-gradient(180deg,#ff6aa2,#ff4d8d);
+  color:white;
+  overflow-x:hidden;
+}
+
+section{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:30px 16px;
+}
+
+.card{
+  background:rgba(255,255,255,.18);
+  backdrop-filter:blur(14px);
+  border-radius:28px;
+  padding:28px;
+  max-width:380px;
+  width:100%;
+  text-align:center;
+  box-shadow:0 20px 40px rgba(0,0,0,.25);
+}
+
+.btn{
+  background:white;
+  color:var(--dark);
+  border:none;
+  padding:14px 26px;
+  border-radius:999px;
+  font-weight:700;
+  margin-top:18px;
+  cursor:pointer;
+  transition:.3s ease;
+}
+.btn:active{transform:scale(.94)}
+
+.type{
+  font-size:18px;
+  line-height:1.6;
+  min-height:120px;
+}
+
+/* FLOAT HEART */
+.heart{
+  position:fixed;
+  bottom:-20px;
+  animation:float 7s linear infinite;
+  pointer-events:none;
+}
+@keyframes float{
+  to{transform:translateY(-120vh) rotate(360deg)}
+}
+
+/* TIMELINE */
+.timeline{display:flex;flex-direction:column;gap:30px}
+.step{
+  opacity:.25;
+  transform:translateY(30px);
+  transition:.6s ease;
+}
+.step.active{
+  opacity:1;
+  transform:none;
+}
+
+/* GAME */
+#gameArea{
+  position:relative;
+  height:360px;
+  background:rgba(255,255,255,.15);
+  border-radius:20px;
+  overflow:hidden;
+  margin-top:20px;
+}
+.game-heart{
+  position:absolute;
+  font-size:28px;
+  cursor:pointer;
+  animation:pop .3s ease;
+}
+@keyframes pop{
+  from{transform:scale(.5);opacity:0}
+  to{transform:scale(1);opacity:1}
+}
+
+/* POPUP */
+.popup{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.5);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:999;
+}
+.popup .box{
+  background:white;
+  color:#e6376f;
+  padding:24px;
+  border-radius:26px;
+  max-width:300px;
+  text-align:center;
+  animation:zoom .4s ease;
+}
+@keyframes zoom{
+  from{transform:scale(.7);opacity:0}
+  to{transform:scale(1);opacity:1}
+}
+
+/* LOCK */
+.lock{filter:blur(6px);pointer-events:none}
+</style>
+</head>
+
+<body>
+
+<script>
+/* FLOAT HEART */
+setInterval(()=>{
+  const h=document.createElement('div');
+  h.className='heart';
+  h.innerText='💗';
+  h.style.left=Math.random()*100+'vw';
+  h.style.fontSize=(Math.random()*16+14)+'px';
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),7000);
+},320);
+</script>
+
+<!-- POPUP -->
+<div class="popup" id="popupInvite">
+  <div class="box">
+    <h3>Happy Valentine ya Saskia Putri Hidayat</h3>
+    <p>
+      From Hansel 💗<br><br>
+      📅 12 Februari 2026<br>
+      😁   😁<br>
+      🙏 Kalo kamu emang ngerasain hal yang sama kaya aku 😌
+    </p>
+    <button class="btn" onclick="closeInvite()">Klik ini 💕</button>
+  </div>
+</div>
+
+<!-- SECTION 1 -->
+<section>
+  <div class="card">
+    <h2>Hai kamu 💗</h2>
+    <div class="type" id="type"></div>
+    <button class="btn" onclick="next()">Next</button>
+  </div>
+</section>
+
+<!-- SECTION 2 -->
+<section>
+  <div class="card timeline">
+    <div class="step">💭 Kita pernah sedeket itu</div>
+    <div class="step">😂 Ketawa hal sepele</div>
+    <div class="step">😔 Aku pernah nyakitin kamu</div>
+    <div class="step">😔 pernah juga ngecewain kamu</div>
+    <div class="step" id="lastStep">
+      🫶 Tapi rasa cinta itu masih ada<br><br>
+      <button class="btn" id="toGame" onclick="goGame()">Main Game 💗</button>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3 -->
+<section>
+  <div class="card">
+    <h3>Mini Game 🎮</h3>
+    <p>Tangkap 10 hati buat buka undangan 💗</p>
+    <div id="gameArea"></div>
+    <p id="score">Hati: 0 / 10 </p>
+  </div>
+</section>
+
+<!-- SECTION 4 -->
+<section>
+  <div class="card lock" id="final">
+    <h2>💖</h2>
+    <p>
+      Aku ga maksa.<br>
+      Tapi aku jujur.<br><br>
+      Kalau kamu sampai sini,<br>
+      Aku seneng banget liatnya 💗
+    </p>
+  </div>
+</section>
+
+<script>
+/* TYPEWRITER */
+const lines=[
+ "Aku ga tau kenapa kamu buka ini…",
+ "Mungkin cuma iseng.",
+ "Atau mungkin…",
+ "kamu juga sama kaya aku.",
+ "masih gamon."
+];
+
+let l=0,i=0;
+const typeEl=document.getElementById('type');
+
+function type(){
+ if(i<lines[l].length){
+  typeEl.innerHTML+=lines[l][i++];
+  setTimeout(type,40);
+ }
+}
+type();
+
+function next(){
+ if(l < lines.length - 1){
+   l++; i=0;
+   typeEl.innerHTML='';
+   setTimeout(type,300);
+ } else {
+   // TEKS TERAKHIR → LANJUT KE TIMELINE
+   document.querySelector('section:nth-of-type(2)')
+     .scrollIntoView({behavior:'smooth'});
+   navigator.vibrate?.([60,30,60]);
+ }
+}
+
+/* TIMELINE */
+const steps=document.querySelectorAll('.step');
+const toGameBtn=document.getElementById('toGame');
+
+window.addEventListener('scroll',()=>{
+ steps.forEach(s=>{
+  if(s.getBoundingClientRect().top < innerHeight-120){
+    s.classList.add('active');
+    if(s.id==="lastStep"){
+      toGameBtn.style.opacity=1;
+    }
+  }
+ });
+});
+
+/* GO GAME */
+function goGame(){
+ document.querySelector('section:nth-of-type(3)')
+  .scrollIntoView({behavior:'smooth'});
+}
+
+/* GAME */
+let score=0;
+const game=document.getElementById('gameArea');
+const scoreEl=document.getElementById('score');
+
+function spawn(){
+ const h=document.createElement('div');
+ h.className='game-heart';
+ h.innerText='🤍';
+ h.style.left=Math.random()*85+'%';
+ h.style.top=Math.random()*80+'%';
+ h.onclick=()=>{
+  score++;
+  scoreEl.innerText=`Hati: ${score} / 10`;
+  h.remove();
+  if(score>=10){
+    popupInvite.style.display='flex';
+  }
+ };
+ game.appendChild(h);
+ setTimeout(()=>h.remove(),2600);
+}
+setInterval(spawn,750);
+
+/* INVITE */
+function closeInvite(){
+ popupInvite.style.display='none';
+ final.classList.remove('lock');
+ final.scrollIntoView({behavior:'smooth'});
+}
+</script>
+
+</body>
+</html>
